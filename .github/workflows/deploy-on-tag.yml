@@ -1,0 +1,27 @@
+name: Deploy on Tag
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify tag format
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]]; then
+            echo "Invalid release tag: $TAG"
+            exit 1
+          fi
+
+      - name: Placeholder deploy
+        run: |
+          echo "Deploying tag ${GITHUB_REF_NAME}"
+          echo "Replace this step with Cloud Run, Kubernetes, or other deployment logic."

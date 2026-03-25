@@ -1,0 +1,23 @@
+name: Guard Release Merge
+
+on:
+  pull_request:
+    branches:
+      - production
+
+jobs:
+  ensure-source-is-release-or-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate source branch
+        shell: bash
+        run: |
+          SOURCE="${{ github.head_ref }}"
+          if [[ "$SOURCE" =~ ^release/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            exit 0
+          fi
+          if [[ "$SOURCE" =~ ^patch/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            exit 0
+          fi
+          echo "Only release/* or patch/* branches may merge into production."
+          exit 1

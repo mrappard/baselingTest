@@ -1,0 +1,4 @@
+# Replace with real owners before use
+* @vaultie/platform
+.github/ @vaultie/platform
+scripts/ @vaultie/platform

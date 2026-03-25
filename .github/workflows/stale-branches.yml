@@ -1,0 +1,54 @@
+name: Report Stale Branches
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  stale-branches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find stale branches
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const protectedBranches = new Set(['main', 'production']);
+            const staleDays = 30;
+            const cutoff = Date.now() - staleDays * 24 * 60 * 60 * 1000;
+            const branches = await github.paginate(github.rest.repos.listBranches, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 100
+            });
+
+            const stale = [];
+            for (const branch of branches) {
+              if (protectedBranches.has(branch.name)) continue;
+              if (branch.protected) continue;
+              const commit = await github.rest.repos.getCommit({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: branch.commit.sha
+              });
+              const date = new Date(commit.data.commit.committer.date).getTime();
+              if (date < cutoff) {
+                stale.push({ name: branch.name, date: commit.data.commit.committer.date });
+              }
+            }
+
+            core.summary.addHeading('Stale branches');
+            if (stale.length === 0) {
+              core.summary.addRaw('No stale branches found.');
+            } else {
+              core.summary.addTable([
+                [{data: 'Branch', header: true}, {data: 'Last Commit', header: true}],
+                ...stale.map(b => [b.name, b.date])
+              ]);
+            }
+            await core.summary.write();

@@ -1,0 +1,17 @@
+{
+  "name": "vaultie-github-baseline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Repository baseline enforcing Vaultie branching, Jira, and release governance.",
+  "scripts": {
+    "lint": "echo 'Add your real lint command here'",
+    "test": "echo 'Add your real test command here'",
+    "validate": "npm run lint && npm run test",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "husky": "^9.1.7"
+  }
+}

@@ -1,0 +1,26 @@
+name: Validate Branch Name
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  validate-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate branch name
+        shell: bash
+        run: |
+          BRANCH="${{ github.head_ref }}"
+          if [[ "$BRANCH" =~ ^(feature|bugfix)/[A-Z][A-Z0-9]+-[0-9]+-[a-z0-9._-]+$ ]]; then
+            exit 0
+          fi
+          if [[ "$BRANCH" =~ ^release/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            exit 0
+          fi
+          if [[ "$BRANCH" =~ ^patch/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            exit 0
+          fi
+          echo "Invalid branch name: $BRANCH"
+          echo "Expected one of: feature/PROJ-123-description, bugfix/PROJ-123-description, release/v1.2.3, patch/v1.2.4"
+          exit 1
